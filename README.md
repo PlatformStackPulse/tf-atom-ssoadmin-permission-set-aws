@@ -3,9 +3,40 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-ssoadmin-permission-set-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-ssoadmin-permission-set-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Terraform atom module that provisions an AWS IAM Identity Center (AWS SSO) permission set with a consistent, tf-label-generated name and tags.
 
-AWS SSO/IAM Identity Center permission set with configurable session duration and policies.
+## Features
+
+- Creates an `aws_ssoadmin_permission_set` named from the [tf-label](https://github.com/PlatformStackPulse/tf-label) context (`namespace-stage-name`), for globally consistent, predictable naming.
+- Configurable **session duration** (ISO 8601, e.g. `PT8H`) and optional **relay state** URL.
+- Optional **description**; defaults to `Permission set <id>` when not supplied.
+- Full tf-label context support (`namespace`, `tenant`, `environment`, `stage`, `name`, `attributes`, `tags`, ...) with tags propagated to the permission set.
+- `enabled` toggle to conditionally create (or skip) the resource without removing the module from configuration.
+- Exposes the permission set `arn` and `created_date` as outputs for downstream account/group assignment and policy-attachment modules.
+
+## Usage
+
+```hcl
+module "permission_set" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-ssoadmin-permission-set-aws.git?ref=v1.0.0"
+
+  # tf-label context
+  namespace = "eg"
+  stage     = "prod"
+  name      = "admin"
+
+  # required
+  instance_arn = "arn:aws:sso:::instance/ssoins-0123456789abcdef"
+
+  # optional
+  session_duration = "PT8H"
+  description      = "Administrator permission set"
+
+  tags = {
+    Team = "platform"
+  }
+}
+```
 
 ## Module Documentation
 
@@ -68,3 +99,25 @@ AWS SSO/IAM Identity Center permission set with configurable session duration an
 | <a name="output_arn"></a> [arn](#output\_arn) | ARN of the permission set |
 | <a name="output_created_date"></a> [created\_date](#output\_created\_date) | Date the permission set was created |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests use the Terraform test framework with a mock AWS provider — no real AWS
+credentials or API calls are required. They assert on plan-known values only (the
+tf-label id, input pass-throughs, and resource count).
+
+```bash
+# Unit tests (mock provider, no credentials)
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+
+# Or via the Makefile
+make test-unit
+```
+
+Integration tests under `tests/integration/` exercise the module against real AWS
+and require valid credentials:
+
+```bash
+terraform test -test-directory=tests/integration
+```
