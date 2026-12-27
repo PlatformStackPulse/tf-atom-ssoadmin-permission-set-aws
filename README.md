@@ -24,7 +24,7 @@ Terraform atom module that provisions an AWS IAM Identity Center (AWS SSO) permi
 
 ```hcl
 module "permission_set" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-ssoadmin-permission-set-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-ssoadmin-permission-set-aws.git?ref=v1.1.0"
 
   # tf-label context
   namespace = "eg"
